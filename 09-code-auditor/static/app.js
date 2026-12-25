@@ -1,4 +1,5 @@
 const btn = document.getElementById('runBtn');
+const clearBtn = document.getElementById('clearBtn');
 const input = document.getElementById('target');
 const output = document.getElementById('output');
 const statusEl = document.getElementById('status');
@@ -12,6 +13,7 @@ btn.addEventListener('click', async () => {
   }
 
   btn.disabled = true;
+  clearBtn.disabled = true;
   statusEl.textContent = '⏳ Auditando...';
   countsEl.textContent = '';
   output.textContent = 'Clonando y escaneando...';
@@ -38,5 +40,14 @@ btn.addEventListener('click', async () => {
     output.textContent = String(e);
   } finally {
     btn.disabled = false;
+    clearBtn.disabled = false;
   }
+});
+
+clearBtn.addEventListener('click', () => {
+  input.value = '';
+  output.textContent = 'Los resultados aparecerán aquí...';
+  statusEl.textContent = 'Listo para escanear.';
+  countsEl.textContent = '';
+  input.focus();
 });

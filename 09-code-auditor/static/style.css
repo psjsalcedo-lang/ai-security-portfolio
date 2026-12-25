@@ -26,3 +26,9 @@ button:disabled{opacity:0.6;cursor:not-allowed;box-shadow:none;}
 pre#output{font-family:'JetBrains Mono',monospace;font-size:0.82rem;line-height:1.5;color:#e8e8e8;background:rgba(0,0,0,0.55);border:1px solid rgba(212,175,55,0.2);border-radius:12px;padding:14px;max-height:55vh;overflow:auto;white-space:pre-wrap;word-wrap:break-word;}
 pre#output::-webkit-scrollbar{width:6px;}
 pre#output::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold-1),var(--gold-3));border-radius:6px;}
+
+/* Botón Limpiar */
+.btn-row{display:flex;gap:10px;margin-top:14px;}
+.btn-row button{margin-top:0;flex:1;}
+button.btn-ghost{background:transparent;color:var(--gold-1);border:1px solid var(--glass-border);box-shadow:none;}
+button.btn-ghost:active{transform:scale(0.98);background:rgba(212,175,55,0.12);}

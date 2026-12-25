@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Code Auditor · DeepSeek</title>
+  <title>VP Repo Secrets</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
 </head>
 <body>
   <div class="glass-bg"></div>
   <main class="container">
     <header>
-      <h1>AI Code Auditor</h1>
-      <p class="subtitle">Gitleaks + Semgrep + DeepSeek · Termux Edition</p>
+      <h1>VP Repo Secrets</h1>
+      <p class="subtitle">Detección de secretos en repositorios con Gitleaks + DeepSeek</p>
     </header>
 
     <section class="card glass">
@@ -19,7 +20,10 @@
       <input id="target" type="text"
              placeholder="https://github.com/usuario/repo o /ruta/local"
              autocomplete="off">
-      <button id="runBtn">▶ Auditar con IA</button>
+      <div class="btn-row">
+        <button id="runBtn">▶ Escanear con IA</button>
+        <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
+      </div>
     </section>
 
     <section class="card glass result">
