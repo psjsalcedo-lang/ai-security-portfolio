@@ -8,7 +8,7 @@ Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 | VP Repo Secrets | ✅ Funcional | Python, Flask, Gitleaks, DeepSeek |
 | VP Sigma Generator | ✅ Funcional | Python, Flask, DeepSeek, Sigma |
 | VP AI Firewall | ✅ Funcional | Python, Flask, Regex |
-| VP Anti-Phishing | ⏳ Próximo | Python, VirusTotal, DeepSeek |
+| VP Anti-Phishing | ✅ Funcional | Python, Flask, VirusTotal, DeepSeek |
 | VP LLM Red Team | ⏳ Próximo | Garak, Promptfoo, Ollama |
 | VP Reversing Lab | ⏳ Próximo | Ghidra, DeepSeek |
 
@@ -17,6 +17,7 @@ Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 - `09-code-auditor/` — VP Repo Secrets (funcionando).
 - `08-sigma-generator/` — VP Sigma Generator (funcionando).
 - `10-ai-firewall/` — VP AI Firewall (funcionando).
+- `06-anti-phishing/` — VP Anti-Phishing (funcionando).
 - `venv/` — entorno Python aislado.
 
 ## Cómo usar

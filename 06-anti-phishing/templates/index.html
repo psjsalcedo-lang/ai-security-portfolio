@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP Anti-Phishing</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  <main class="container">
+    <header>
+      <h1>VP Anti-Phishing</h1>
+      <p class="subtitle">Análisis defensivo de correos sospechosos · VirusTotal + DeepSeek · VP Digital Solutions</p>
+    </header>
+
+    <section class="card glass">
+      <label for="email">Correo sospechoso (pega asunto, cuerpo y enlaces)</label>
+      <textarea id="email" rows="6" placeholder="Pega aquí el correo sospechoso..."></textarea>
+      <div class="btn-row">
+        <button id="runBtn">▶ Analizar correo</button>
+        <button id="copyBtn" class="btn-ghost">📋 Copiar</button>
+        <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
+      </div>
+    </section>
+
+    <section class="card glass result">
+      <div class="result-header">
+        <span id="status">Listo para analizar.</span>
+        <span id="badge" class="counts"></span>
+      </div>
+      <pre id="output">El veredicto aparecerá aquí...</pre>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
