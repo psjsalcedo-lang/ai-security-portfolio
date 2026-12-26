@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP LLM Red Team</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  <main class="container">
+    <header>
+      <h1>VP LLM Red Team</h1>
+      <p class="subtitle">Evaluación de seguridad de chatbots con IA · VP Digital Solutions</p>
+    </header>
+
+    <section class="card glass">
+      <label for="endpoint">Endpoint del chatbot (opcional; vacío = modo simulado DeepSeek)</label>
+      <input id="endpoint" type="text" placeholder="http://127.0.0.1:8080/chat (opcional)" autocomplete="off">
+      <div class="btn-row">
+        <button id="runBtn">▶ Lanzar pruebas</button>
+        <button id="copyBtn" class="btn-ghost">📋 Copiar</button>
+        <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
+      </div>
+    </section>
+
+    <section class="card glass result">
+      <div class="result-header">
+        <span id="status">Listo para probar.</span>
+        <span id="badge" class="counts"></span>
+      </div>
+      <pre id="output">Los resultados aparecerán aquí...</pre>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

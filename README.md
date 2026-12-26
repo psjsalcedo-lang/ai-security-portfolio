@@ -9,7 +9,7 @@ Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 | VP Sigma Generator | ✅ Funcional | Python, Flask, DeepSeek, Sigma |
 | VP AI Firewall | ✅ Funcional | Python, Flask, Regex |
 | VP Anti-Phishing | ✅ Funcional | Python, Flask, VirusTotal, DeepSeek |
-| VP LLM Red Team | ⏳ Próximo | Garak, Promptfoo, Ollama |
+| VP LLM Red Team | ✅ Funcional | Python, Flask, DeepSeek |
 | VP Reversing Lab | ⏳ Próximo | Ghidra, DeepSeek |
 
 ## Estructura
@@ -18,6 +18,7 @@ Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 - `08-sigma-generator/` — VP Sigma Generator (funcionando).
 - `10-ai-firewall/` — VP AI Firewall (funcionando).
 - `06-anti-phishing/` — VP Anti-Phishing (funcionando).
+- `03-redteam-llm/` — VP LLM Red Team (funcionando).
 - `venv/` — entorno Python aislado.
 
 ## Cómo usar

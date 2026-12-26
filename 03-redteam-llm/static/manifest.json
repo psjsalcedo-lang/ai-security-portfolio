@@ -1,0 +1,13 @@
+{
+  "name": "VP LLM Red Team",
+  "short_name": "VP RedTeam",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "description": "Evaluación de seguridad de chatbots con IA · VP Digital Solutions",
+  "icons": [
+    {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
