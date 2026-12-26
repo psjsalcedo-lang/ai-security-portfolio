@@ -1,20 +1,20 @@
-# AI Security Portfolio
+# VP Digital Solutions — Security & AI Portfolio
 
-Colección de proyectos de ciberseguridad con IA ejecutables desde Android vía Termux.
+Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 
 ## Proyectos
-| # | Proyecto | Estado | Stack |
-|---|----------|--------|-------|
-| 09 | AI Code Auditor | ✅ | Python, Flask, Gitleaks, DeepSeek |
-| 08 | Generador de reglas Sigma | ⏳ | Próximo |
-| 10 | Firewall para agentes IA | ⏳ | Próximo |
-| 06 | Pipeline anti-phishing | ⏳ | Próximo |
-| 03 | Red team a un LLM | ⏳ | Próximo |
-| 07 | Ingeniería inversa con IA | ⏳ | Próximo |
+| Proyecto | Estado | Stack |
+|----------|--------|-------|
+| VP Repo Secrets | ✅ Funcional | Python, Flask, Gitleaks, DeepSeek |
+| VP Sigma Generator | ⏳ Próximo | Python, DeepSeek, Sigma |
+| VP AI Firewall | ⏳ Próximo | Python, LLM Guard, Presidio |
+| VP Anti-Phishing | ⏳ Próximo | Python, VirusTotal, DeepSeek |
+| VP LLM Red Team | ⏳ Próximo | Garak, Promptfoo, Ollama |
+| VP Reversing Lab | ⏳ Próximo | Ghidra, DeepSeek |
 
 ## Estructura
 - `shared/` — utilidades comunes (cliente DeepSeek).
-- `09-code-auditor/` — proyecto funcionando.
+- `09-code-auditor/` — VP Repo Secrets (funcionando).
 - `venv/` — entorno Python aislado.
 
 ## Cómo usar
