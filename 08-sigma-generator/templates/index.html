@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP Sigma Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  <main class="container">
+    <header>
+      <h1>VP Sigma Generator</h1>
+      <p class="subtitle">Generación de reglas Sigma con IA · MITRE ATT&amp;CK · VP Digital Solutions</p>
+    </header>
+
+    <section class="card glass">
+      <label for="technique">Técnica MITRE ATT&amp;CK</label>
+      <input id="technique" type="text" placeholder="Ej: T1059.001 (PowerShell)" autocomplete="off">
+      <label for="description" style="margin-top:12px;">Descripción adicional (opcional)</label>
+      <input id="description" type="text" placeholder="Ej: ejecución sospechosa de PowerShell" autocomplete="off">
+      <div class="btn-row">
+        <button id="runBtn">▶ Generar regla Sigma</button>
+        <button id="copyBtn" class="btn-ghost">📋 Copiar</button>
+        <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
+      </div>
+    </section>
+
+    <section class="card glass result">
+      <div class="result-header">
+        <span id="status">Listo para generar.</span>
+      </div>
+      <pre id="output">La regla Sigma aparecerá aquí...</pre>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
