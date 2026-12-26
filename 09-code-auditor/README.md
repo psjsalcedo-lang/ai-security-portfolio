@@ -1,26 +1,17 @@
-# 09 — AI Code Auditor
+# VP Repo Secrets
 
-Auditor de código con IA que detecta secretos expuestos con **Gitleaks** y genera un reporte priorizado en español usando **DeepSeek**.
+**VP Digital Solutions** · Laboratorio de Seguridad e IA
 
-## Características
-- Escaneo de secretos con Gitleaks (`--no-git`, compatible con Termux/Android).
-- Reporte en español con severidad, explicación del riesgo y parche sugerido.
-- Interfaz web local glass negro/dorado metálico.
-- Acepta URL de repositorio GitHub o ruta local del teléfono.
+Detección automática de secretos y credenciales expuestas en repositorios, con reporte priorizado en español generado por IA.
 
 ## Stack
-- Python 3 · Flask · OpenAI SDK (DeepSeek API) · Gitleaks · Termux
+- Python 3 · Flask · Gitleaks · DeepSeek API · Termux/Android
 
-## Requisitos
-- Termux (Android) o Linux
-- Python 3.11+
-- Gitleaks (`pkg install gitleaks`)
-- API Key de DeepSeek
+## Uso
+- Ejecutar: `python app.py`
+- Abrir en Chrome: `http://127.0.0.1:5000`
 
-## Instalación
-```bash
-pkg install python git gitleaks -y
-python -m venv venv
-source venv/bin/activate
-pip install openai flask python-dotenv
-
+## Notas
+- Semgrep no está soportado en Termux/Android.
+- Carpetas temporales en ~ porque /tmp no es escribible en Android.
+- Íconos PWA oficiales del Brand Kit de VP Digital Solutions.
