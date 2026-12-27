@@ -41,3 +41,7 @@ VP Digital Solutions — Seguridad, IA y automatización.
 ![VP Anti-Phishing](docs/screenshots/anti-phishing.jpg)
 ![VP LLM Red Team](docs/screenshots/llm-red-team.jpg)
 ![VP Reversing Lab](docs/screenshots/reversing-lab.jpg)
+
+## Casos documentados
+
+- [2026-12] Demo NodeGoat — Auditoría de secretos (VP Repo Secrets) → [informe](casos/2026-12-demo-nodegoat/informe.md)
