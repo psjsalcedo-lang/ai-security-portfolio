@@ -1,9 +1,33 @@
 const btn = document.getElementById('runBtn');
+const downloadMdBtn = document.getElementById('downloadMdBtn');
+const downloadTxtBtn = document.getElementById('downloadTxtBtn');
 const clearBtn = document.getElementById('clearBtn');
 const input = document.getElementById('target');
 const output = document.getElementById('output');
 const statusEl = document.getElementById('status');
 const countsEl = document.getElementById('counts');
+
+let lastReport = '';
+let lastCounts = '';
+
+function makeFilename(ext) {
+  const now = new Date();
+  const fecha = now.toISOString().slice(0, 10);
+  const target = input.value.trim().replace(/[^a-zA-Z0-9-_]/g, '_').slice(0, 30) || 'repo';
+  return `VP-RepoSecrets_${fecha}_${target}.${ext}`;
+}
+
+function download(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 btn.addEventListener('click', async () => {
   const target = input.value.trim();
@@ -13,6 +37,8 @@ btn.addEventListener('click', async () => {
   }
 
   btn.disabled = true;
+  downloadMdBtn.disabled = true;
+  downloadTxtBtn.disabled = true;
   clearBtn.disabled = true;
   statusEl.textContent = '⏳ Auditando...';
   countsEl.textContent = '';
@@ -31,8 +57,15 @@ btn.addEventListener('click', async () => {
       output.textContent = data.error + '\n' + (data.raw || '');
     } else {
       statusEl.textContent = '✅ Auditoría completada';
-      countsEl.textContent =
-        `Gitleaks: ${data.gitleaks_count} · Semgrep: ${data.semgrep_count}`;
+      countsEl.textContent = `Gitleaks: ${data.gitleaks_count} · Semgrep: ${data.semgrep_count}`;
+      lastCounts = countsEl.textContent;
+      lastReport =
+        `# VP Repo Secrets — Informe de auditoría\n\n` +
+        `- Fecha: ${new Date().toLocaleString()}\n` +
+        `- Objetivo: ${target}\n` +
+        `- ${lastCounts}\n\n` +
+        `## Reporte generado por IA\n\n` +
+        data.reporte;
       output.textContent = data.reporte;
     }
   } catch (e) {
@@ -40,8 +73,28 @@ btn.addEventListener('click', async () => {
     output.textContent = String(e);
   } finally {
     btn.disabled = false;
+    downloadMdBtn.disabled = false;
+    downloadTxtBtn.disabled = false;
     clearBtn.disabled = false;
   }
+});
+
+downloadMdBtn.addEventListener('click', () => {
+  if (!lastReport) {
+    statusEl.textContent = '⚠️ Primero ejecuta un escaneo.';
+    return;
+  }
+  download(makeFilename('md'), lastReport, 'text/markdown;charset=utf-8');
+  statusEl.textContent = '💾 Informe .md descargado';
+});
+
+downloadTxtBtn.addEventListener('click', () => {
+  if (!lastReport) {
+    statusEl.textContent = '⚠️ Primero ejecuta un escaneo.';
+    return;
+  }
+  download(makeFilename('txt'), lastReport.replace(/^#+\s/gm, ''), 'text/plain;charset=utf-8');
+  statusEl.textContent = '💾 Informe .txt descargado';
 });
 
 clearBtn.addEventListener('click', () => {
@@ -49,5 +102,7 @@ clearBtn.addEventListener('click', () => {
   output.textContent = 'Los resultados aparecerán aquí...';
   statusEl.textContent = 'Listo para escanear.';
   countsEl.textContent = '';
+  lastReport = '';
+  lastCounts = '';
   input.focus();
 });

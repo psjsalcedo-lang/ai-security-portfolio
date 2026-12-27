@@ -39,3 +39,6 @@ El repositorio contiene secretos expuestos en claro. Aunque es un entorno de pr√
 
 ## 8. Anexos
 - Logs y comandos ejecutados durante el an√°lisis.
+
+## Anexo: Reporte descargado desde la app
+- [reporte-app.md](reporte-app.md)
