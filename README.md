@@ -46,4 +46,3 @@ VP Digital Solutions — Seguridad, IA y automatización.
 
 - [2026-12] Demo NodeGoat — Auditoría de secretos (VP Repo Secrets) → [informe](casos/2026-12-demo-nodegoat/informe.md)
 
-- [AAAA-MM] Nombre Cliente — Servicio (Herramienta VP) → [informe](casos/AAAA-MM-nombre-cliente/informe.md)
