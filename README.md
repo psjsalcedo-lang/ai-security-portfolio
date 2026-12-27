@@ -30,3 +30,14 @@ Abrir: http://127.0.0.1:5006
 
 ## Sello
 VP Digital Solutions — Seguridad, IA y automatización.
+
+## Capturas de la suite
+
+![Dashboard](docs/screenshots/dashboard.jpg)
+![Dashboard 2](docs/screenshots/dashboard-2.jpg)
+![VP Repo Secrets](docs/screenshots/repo-secrets.jpg)
+![VP Sigma Generator](docs/screenshots/sigma-generator.jpg)
+![VP AI Firewall](docs/screenshots/ai-firewall.jpg)
+![VP Anti-Phishing](docs/screenshots/anti-phishing.jpg)
+![VP LLM Red Team](docs/screenshots/llm-red-team.jpg)
+![VP Reversing Lab](docs/screenshots/reversing-lab.jpg)
