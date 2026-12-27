@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP Digital Solutions — Suite Comercial</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+
+  <header class="topbar">
+    <img src="{{ url_for('static', filename='vp-logo.png') }}" alt="VP Digital Solutions" class="brand-logo">
+    <a href="#contacto" class="btn-top">Hablemos</a>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">● TECNOLOGÍA QUE TRANSFORMA</p>
+      <h1>Convertimos ideas<br><span class="gold">en soluciones digitales.</span></h1>
+      <p class="lead">Suite de ciberseguridad e inteligencia artificial para empresas que quieren proteger su código, sus correos y sus asistentes de IA.</p>
+      <a href="#servicios" class="btn-gold">Solicita tu diagnóstico ↗</a>
+      <a href="#servicios" class="btn-outline">Descubre las soluciones ↓</a>
+      <p class="location">● Montería, Córdoba · Colombia</p>
+    </section>
+
+    <section id="servicios" class="grid">
+      <article class="card glass">
+        <h2>VP Repo Secrets</h2>
+        <p>Auditoría de secretos y credenciales expuestas en repositorios antes de que sean explotadas.</p>
+      </article>
+      <article class="card glass">
+        <h2>VP Sigma Generator</h2>
+        <p>Reglas Sigma listas para SIEM (Splunk, Wazuh, ELK, QRadar) a partir de técnicas MITRE ATT&amp;CK.</p>
+      </article>
+      <article class="card glass">
+        <h2>VP AI Firewall</h2>
+        <p>Protección de agentes de IA: detecta prompt injection, toxicidad y datos personales (PII).</p>
+      </article>
+      <article class="card glass">
+        <h2>VP Anti-Phishing</h2>
+        <p>Análisis defensivo de correos sospechosos con VirusTotal e IA, veredicto claro en español.</p>
+      </article>
+      <article class="card glass">
+        <h2>VP LLM Red Team</h2>
+        <p>Evaluación de seguridad de chatbots: prompt injection, jailbreak, fuga de secretos.</p>
+      </article>
+      <article class="card glass">
+        <h2>VP Reversing Lab</h2>
+        <p>Ingeniería inversa asistida por IA para entender binarios y pseudocódigo decompilado.</p>
+      </article>
+    </section>
+
+    <section class="paquete card glass">
+      <h2>Paquete recomendado</h2>
+      <p><strong>Diagnóstico de Seguridad IA + Código</strong></p>
+      <ul>
+        <li>Auditoría de secretos en repositorios.</li>
+        <li>Evaluación de tu chatbot.</li>
+        <li>Análisis de correos sospechosos.</li>
+        <li>Informe ejecutivo con prioridades y parches.</li>
+      </ul>
+    </section>
+
+    <section id="contacto" class="card glass contacto">
+      <h2>Hablemos</h2>
+      <p>Estamos en Montería, Córdoba · Colombia. Escríbenos para agendar un diagnóstico inicial.</p>
+      <a class="btn-gold" href="mailto:contacto@vpdigitalsolutions.com">Solicitar diagnóstico ↗</a>
+    </section>
+
+    <footer>
+      <p>© VP Digital Solutions · Seguridad, IA y automatización</p>
+    </footer>
+  </main>
+</body>
+</html>
