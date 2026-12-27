@@ -28,6 +28,7 @@
     <section id="suite" class="grid">
       {% for p in projects %}
       <a class="card glass" href="{{ p.url }}" target="_blank" rel="noopener">
+        <span class="dot {{ p.status }}"></span>
         <h2>{{ p.name }}</h2>
         <p>{{ p.desc }}</p>
         <span class="open">Abrir →</span>
