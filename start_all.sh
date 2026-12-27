@@ -1,0 +1,17 @@
+#!/data/data/com.termux/files/usr/bin/bash
+source ~/portfolio-ia/venv/bin/activate
+
+cd ~/portfolio-ia/09-code-auditor && nohup python app.py > ~/srv_5000.log 2>&1 &
+cd ~/portfolio-ia/08-sigma-generator && nohup python app.py > ~/srv_5001.log 2>&1 &
+cd ~/portfolio-ia/10-ai-firewall && nohup python app.py > ~/srv_5002.log 2>&1 &
+cd ~/portfolio-ia/06-anti-phishing && nohup python app.py > ~/srv_5003.log 2>&1 &
+cd ~/portfolio-ia/03-redteam-llm && nohup python app.py > ~/srv_5004.log 2>&1 &
+cd ~/portfolio-ia/07-reversing-lab && nohup python app.py > ~/srv_5005.log 2>&1 &
+cd ~/portfolio-ia/00-dashboard && nohup python app.py > ~/srv_5006.log 2>&1 &
+
+sleep 3
+echo "Servidores iniciados:"
+for p in 5000 5001 5002 5003 5004 5005 5006; do
+  echo -n "Puerto $p: "
+  curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$p || echo "off"
+done

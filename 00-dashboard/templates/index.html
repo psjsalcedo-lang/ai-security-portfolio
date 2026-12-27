@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP Digital Solutions — Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+
+  <header class="topbar">
+    <img src="{{ url_for('static', filename='vp-logo.png') }}" alt="VP Digital Solutions" class="brand-logo">
+    <button class="btn-top">Hablemos</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">● TECNOLOGÍA QUE TRANSFORMA</p>
+      <h1>Convertimos ideas<br><span class="gold">en soluciones digitales.</span></h1>
+      <p class="lead">Suite de ciberseguridad e inteligencia artificial aplicada. 6 herramientas funcionando en tu Android con Termux.</p>
+      <a href="#suite" class="btn-gold">Solicita tu diagnóstico ↗</a>
+      <a href="#suite" class="btn-outline">Descubre las soluciones ↓</a>
+      <p class="location">● Montería, Córdoba · Colombia</p>
+    </section>
+
+    <section id="suite" class="grid">
+      {% for p in projects %}
+      <a class="card glass" href="{{ p.url }}" target="_blank" rel="noopener">
+        <h2>{{ p.name }}</h2>
+        <p>{{ p.desc }}</p>
+        <span class="open">Abrir →</span>
+      </a>
+      {% endfor %}
+    </section>
+
+    <footer>
+      <p>© VP Digital Solutions · Seguridad, IA y automatización</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -2,9 +2,14 @@
 
 Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 
+## Suite Dashboard
+Ejecutar: bash ~/portfolio-ia/start_all.sh
+Abrir: http://127.0.0.1:5006
+
 ## Proyectos
 | Proyecto | Estado | Stack |
 |----------|--------|-------|
+| VP Digital Solutions — Dashboard | ✅ Funcional | Python, Flask |
 | VP Repo Secrets | ✅ Funcional | Python, Flask, Gitleaks, DeepSeek |
 | VP Sigma Generator | ✅ Funcional | Python, Flask, DeepSeek, Sigma |
 | VP AI Firewall | ✅ Funcional | Python, Flask, Regex |
@@ -13,14 +18,15 @@ Laboratorio de ciberseguridad e inteligencia artificial aplicada.
 | VP Reversing Lab | ✅ Funcional | Python, Flask, DeepSeek |
 
 ## Estructura
-- `shared/` — utilidades comunes (cliente DeepSeek).
-- `09-code-auditor/` — VP Repo Secrets (funcionando).
-- `08-sigma-generator/` — VP Sigma Generator (funcionando).
-- `10-ai-firewall/` — VP AI Firewall (funcionando).
-- `06-anti-phishing/` — VP Anti-Phishing (funcionando).
-- `03-redteam-llm/` — VP LLM Red Team (funcionando).
-- `07-reversing-lab/` — VP Reversing Lab (funcionando).
-- `venv/` — entorno Python aislado.
+- 00-dashboard/ — Suite Dashboard
+- 09-code-auditor/ — VP Repo Secrets
+- 08-sigma-generator/ — VP Sigma Generator
+- 10-ai-firewall/ — VP AI Firewall
+- 06-anti-phishing/ — VP Anti-Phishing
+- 03-redteam-llm/ — VP LLM Red Team
+- 07-reversing-lab/ — VP Reversing Lab
+- shared/ — utilidades comunes (cliente DeepSeek)
+- start_all.sh — script de arranque de la suite
 
-## Cómo usar
-Cada proyecto tiene su propio `README.md` con instrucciones.
+## Sello
+VP Digital Solutions — Seguridad, IA y automatización.
