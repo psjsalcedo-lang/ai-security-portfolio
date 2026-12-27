@@ -79,3 +79,11 @@ La cara comercial de la suite: una interfaz profesional con acceso a todas las h
 **VP Digital Solutions**  
 Montería, Córdoba · Colombia  
 Transformamos ideas en soluciones digitales seguras.
+
+### 8. Auditoría web defensiva (VP Web Scanner)
+Análisis de postura de seguridad de páginas web (cabeceras, TLS, cookies, tecnologías y rutas sensibles).
+- Revisión de cabeceras de seguridad (CSP, HSTS, X-Frame-Options...).
+- Chequeo de certificado TLS y cookies.
+- Detección de enlaces inseguros y formularios.
+- Informe en español exportable en .md y .txt.
+- Ideal para: cualquier empresa con sitio web público.
