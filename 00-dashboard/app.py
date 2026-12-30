@@ -11,7 +11,7 @@ PROJECTS = [
     {"name": "VP Anti-Phishing", "desc": "Análisis defensivo con VirusTotal + DeepSeek", "url": "http://127.0.0.1:5003", "port": 5003},
     {"name": "VP LLM Red Team", "desc": "Evaluación de seguridad de chatbots con IA", "url": "http://127.0.0.1:5004", "port": 5004},
     {"name": "VP Reversing Lab", "desc": "Ingeniería inversa asistida por IA", "url": "http://127.0.0.1:5005", "port": 5005},
-    {"name": "VP Web Scanner", "desc": "Análisis defensivo de páginas web (DAST ligero)", "url": "http://127.0.0.1:5008", "port": 5008},
+    {"name": "VP Web Pro Dashboard", "desc": "Suite de auditoría web: Scanner, Recon, Dir Fuzz, Vuln Scan", "url": "http://127.0.0.1:5012", "port": 5012},
 ]
 
 def is_up(port):

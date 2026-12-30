@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP Web Pro Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  <main class="container">
+    <header>
+      <h1>VP Web Pro Dashboard</h1>
+      <p class="subtitle">Suite de auditoría web avanzada · VP Digital Solutions</p>
+    </header>
+
+    <section class="grid">
+      {% for m in modules %}
+      <a class="card glass" href="{{ m.url }}" target="_blank" rel="noopener">
+        <span class="dot {{ m.status }}"></span>
+        <h2>{{ m.name }}</h2>
+        <p>{{ m.desc }}</p>
+        <span class="open">Abrir →</span>
+      </a>
+      {% endfor %}
+    </section>
+
+    <p class="aviso">⚠️ Todas las herramientas activas deben usarse solo contra sitios propios o con autorización escrita.</p>
+
+    <footer>
+      <p>© VP Digital Solutions · Seguridad, IA y automatización</p>
+    </footer>
+  </main>
+</body>
+</html>
