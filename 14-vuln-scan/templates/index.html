@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VP Vuln Scan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  <main class="container">
+    <header>
+      <h1>VP Vuln Scan</h1>
+      <p class="subtitle">Detección ligera de vulnerabilidades web · VP Digital Solutions</p>
+    </header>
+
+    <section class="card glass">
+      <label for="url">URL objetivo (autorizada)</label>
+      <input id="url" type="text" placeholder="https://ejemplo.com/?id=1" autocomplete="off">
+      <div class="btn-row">
+        <button id="runBtn">▶ Escanear vulnerabilidades</button>
+        <button id="downloadMdBtn" class="btn-ghost">💾 Descargar .md</button>
+        <button id="downloadTxtBtn" class="btn-ghost">💾 Descargar .txt</button>
+        <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
+      </div>
+      <p class="aviso">⚠️ Solo contra sitios propios o con autorización escrita. Motor ligero en Python; no sustituye un pentest formal.</p>
+    </section>
+
+    <section class="card glass result">
+      <div class="result-header">
+        <span id="status">Listo para escanear.</span>
+        <span id="badge" class="counts"></span>
+      </div>
+      <pre id="output">Los resultados aparecerán aquí...</pre>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
