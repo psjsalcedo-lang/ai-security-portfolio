@@ -57,7 +57,7 @@ btn.addEventListener('click', async () => {
       output.textContent = data.error + '\n' + (data.raw || '');
     } else {
       statusEl.textContent = '✅ Auditoría completada';
-      countsEl.textContent = `Gitleaks: ${data.gitleaks_count} · Semgrep: ${data.semgrep_count}`;
+      countsEl.textContent = `Gitleaks: ${data.gitleaks_count} · VP Engine: ${data.semgrep_count}`;
       lastCounts = countsEl.textContent;
       lastReport =
         `# VP Repo Secrets — Informe de auditoría\n\n` +
