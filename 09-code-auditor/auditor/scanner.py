@@ -19,6 +19,7 @@ REGEX_RULES = {
     "injection": [
         (r"(?i)execute\s*\(\s*[\"'].*[\"']\s*\+", "Posible inyección SQL por concatenación"),
         (r"(?i)os\.system\s*\(", "Uso de os.system (inyección de comandos)"),
+        (r"(?i)os\.popen\s*\(", "Uso de os.popen (inyección de comandos)"),
         (r"(?i)subprocess\.(call|Popen|run)\s*\([^)]*shell\s*=\s*True", "subprocess con shell=True (inyección de comandos)"),
         (r"(?i)\beval\s*\(|\bexec\s*\(", "Uso de eval/exec (ejecución de código arbitrario)"),
     ],
@@ -41,6 +42,7 @@ EXTENSIONES_ANALIZAR = (
     ".py", ".js", ".ts", ".php", ".java", ".go", ".rb", ".sh", ".env", ".yml", ".yaml", ".json"
 )
 
+
 class VPSASTEngine:
     def __init__(self, repo_path):
         self.repo_path = repo_path
@@ -53,17 +55,22 @@ class VPSASTEngine:
         except Exception:
             return
 
+        rel = os.path.relpath(filepath, self.repo_path)
+
         for category, rules in REGEX_RULES.items():
             for pattern, desc in rules:
-                for match in re.finditer(pattern, content):
-                    line = content[:match.start()].count("\n") + 1
-                    self.findings.append({
-                        "file": os.path.relpath(filepath, self.repo_path),
-                        "line": line,
-                        "category": category,
-                        "description": desc,
-                        "snippet": match.group(0)[:120]
-                    })
+                matches = list(re.finditer(pattern, content))
+                if not matches:
+                    continue
+                lines = sorted({content[:m.start()].count("\n") + 1 for m in matches})
+                self.findings.append({
+                    "file": rel,
+                    "lines": lines,
+                    "count": len(lines),
+                    "category": category,
+                    "description": desc,
+                    "snippet": matches[0].group(0)[:120]
+                })
 
         if filepath.endswith(".py"):
             self._ast_scan(content, filepath)
@@ -74,29 +81,40 @@ class VPSASTEngine:
         except SyntaxError:
             return
 
-        lines = content.splitlines()
+        rel = os.path.relpath(filepath, self.repo_path)
+        raw_lines = content.splitlines()
+
+        grouped = {}
+
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                 if node.func.id in ("eval", "exec"):
-                    self.findings.append({
-                        "file": os.path.relpath(filepath, self.repo_path),
-                        "line": node.lineno,
+                    key = f"{node.func.id}()"
+                    grouped.setdefault(key, {
+                        "file": rel,
+                        "lines": [],
                         "category": "injection",
                         "description": f"Uso de {node.func.id}() detectado por AST",
-                        "snippet": lines[node.lineno - 1].strip()[:120] if node.lineno <= len(lines) else ""
-                    })
+                        "snippet": raw_lines[node.lineno - 1].strip()[:120] if node.lineno <= len(raw_lines) else ""
+                    })["lines"].append(node.lineno)
 
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 if node.func.attr in ("Popen", "call", "run"):
                     for kw in node.keywords:
                         if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
-                            self.findings.append({
-                                "file": os.path.relpath(filepath, self.repo_path),
-                                "line": node.lineno,
+                            key = "subprocess_shell_true"
+                            grouped.setdefault(key, {
+                                "file": rel,
+                                "lines": [],
                                 "category": "injection",
                                 "description": "subprocess con shell=True (inyección de comandos)",
-                                "snippet": lines[node.lineno - 1].strip()[:120] if node.lineno <= len(lines) else ""
-                            })
+                                "snippet": raw_lines[node.lineno - 1].strip()[:120] if node.lineno <= len(raw_lines) else ""
+                            })["lines"].append(node.lineno)
+
+        for item in grouped.values():
+            item["lines"] = sorted(set(item["lines"]))
+            item["count"] = len(item["lines"])
+            self.findings.append(item)
 
     def scan_repo(self):
         for root, dirs, files in os.walk(self.repo_path):
@@ -131,7 +149,17 @@ def audit_repo(repo_url_or_path: str):
 
         gl_path = os.path.join(tmp, "gl.json")
 
-        _run(f"{GITLEAKS} detect --no-git --source . --report-format json --report-path {gl_path}", target)
+        # Gitleaks sobre historial completo (si es clon git) + working tree
+        if os.path.exists(os.path.join(target, ".git")):
+            _run(
+                f"{GITLEAKS} detect --source . --report-format json --report-path {gl_path} --redact --log-opts=\"--all\"",
+                target
+            )
+        else:
+            _run(
+                f"{GITLEAKS} detect --no-git --source . --report-format json --report-path {gl_path} --redact",
+                target
+            )
 
         gitleaks_findings = json.load(open(gl_path)) if os.path.exists(gl_path) else []
 
