@@ -1,6 +1,7 @@
 const btn = document.getElementById('runBtn');
 const downloadMdBtn = document.getElementById('downloadMdBtn');
 const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+const downloadJsonBtn = document.getElementById('downloadJsonBtn');
 const clearBtn = document.getElementById('clearBtn');
 const urlEl = document.getElementById('url');
 const output = document.getElementById('output');
@@ -8,11 +9,13 @@ const statusEl = document.getElementById('status');
 const badgeEl = document.getElementById('badge');
 
 let lastOutput = '';
+let lastMd = '';
+let lastRawData = null;
 
 function makeFilename(ext) {
   const now = new Date();
   const fecha = now.toISOString().slice(0, 10);
-  const host = (urlEl.value.trim().replace(/^https?:\/\//, '').split('/')[0] || 'host').replace(/[^a-zA-Z0-9-_.]/g, '_');
+  const host = (urlEl.value.trim().replace(/^https?:\/\//, '').split('/')[0] || 'web');
   return `VP-ReconWeb_${host}_${fecha}.${ext}`;
 }
 
@@ -30,7 +33,7 @@ function download(filename, content, mime) {
 
 function buildReport(d) {
   const lines = [];
-  lines.push(`# VP Recon Web — Informe de reconocimiento`);
+  lines.push(`# VP Recon Web — Informe de análisis`);
   lines.push(``);
   lines.push(`- Fecha: ${new Date().toLocaleString()}`);
   lines.push(`- URL: ${d.url}`);
@@ -38,12 +41,19 @@ function buildReport(d) {
   lines.push(`- Código HTTP: ${d.status_code}`);
   lines.push(`- Servidor: ${d.server || 'No detectado'}`);
   lines.push(``);
+
   lines.push(`## DNS`);
-  lines.push(`\`\`\`\n${JSON.stringify(d.dns, null, 2)}\n\`\`\``);
+  if (d.dns && (d.dns.ips || []).length) {
+    lines.push(`- IPs: ${d.dns.ips.join(', ')}`);
+  } else {
+    lines.push(`- Sin resolución o error: ${d.dns && d.dns.error ? d.dns.error : 'N/A'}`);
+  }
   lines.push(``);
+
   lines.push(`## Tecnologías detectadas`);
   lines.push((d.technologies || []).length ? d.technologies.map(t => `- ${t}`).join('\n') : '- Ninguna');
   lines.push(``);
+
   lines.push(`## Cabeceras de seguridad`);
   lines.push(`### Presentes`);
   const hp = d.headers_present || {};
@@ -52,6 +62,7 @@ function buildReport(d) {
   lines.push(`### Faltantes`);
   lines.push((d.headers_missing || []).length ? d.headers_missing.map(h => `- ${h}`).join('\n') : '- Ninguna');
   lines.push(``);
+
   lines.push(`## TLS / SSL`);
   if (d.tls) {
     lines.push(`- Válido: ${d.tls.valid}`);
@@ -59,58 +70,104 @@ function buildReport(d) {
     lines.push(`- Expira: ${d.tls.expires || 'N/A'}`);
     if (d.tls.error) lines.push(`- Error: ${d.tls.error}`);
   } else {
-    lines.push('- No aplica (HTTP)');
+    lines.push('- No aplica (sitio HTTP)');
   }
   lines.push(``);
-  lines.push(`## nmap (puertos 80,443,8080,8443)`);
-  lines.push(`\`\`\`\n${d.nmap || 'N/A'}\n\`\`\``);
+
+  lines.push(`## Nmap (puertos comunes)`);
+  lines.push(d.nmap ? d.nmap : '- No ejecutado');
   lines.push(``);
-  lines.push(`## Formularios detectados`);
-  lines.push(`- Cantidad: ${d.forms}`);
-  lines.push(``);
+
   lines.push(`## Enlaces HTTP inseguros`);
   lines.push((d.http_links || []).length ? d.http_links.map(l => `- ${l}`).join('\n') : '- Ninguno');
+  lines.push(``);
+
+  lines.push(`## Formularios detectados`);
+  lines.push(`- Cantidad: ${d.forms}`);
+  if ((d.forms_detail || []).length) {
+    lines.push(`### Detalle de formularios`);
+    d.forms_detail.forEach(function(f, i) {
+      lines.push(`- Formulario ${i + 1}:`);
+      lines.push(`  - Action: ${f.action || '(vacío)'}`);
+      lines.push(`  - Method: ${f.method || 'GET'}`);
+      lines.push(`  - Inputs (${f.inputs_count || 0}):`);
+      (f.inputs || []).forEach(function(inp) {
+        lines.push(`    - ${inp}`);
+      });
+    });
+  }
+  lines.push(``);
+
   return lines.join('\n');
 }
 
 btn.addEventListener('click', async () => {
   const url = urlEl.value.trim();
   if (!url) { statusEl.textContent = '⚠️ Ingresa una URL.'; return; }
-  btn.disabled = true; downloadMdBtn.disabled = true; downloadTxtBtn.disabled = true; clearBtn.disabled = true;
+  btn.disabled = true;
+  if (downloadMdBtn) downloadMdBtn.disabled = true;
+  if (downloadTxtBtn) downloadTxtBtn.disabled = true;
+  if (downloadJsonBtn) downloadJsonBtn.disabled = true;
+  if (clearBtn) clearBtn.disabled = true;
   statusEl.textContent = '⏳ Reconociendo...';
-  output.textContent = 'Resolviendo DNS, revisando TLS, cabeceras y nmap...';
+  output.textContent = 'Consultando DNS, cabeceras, TLS, nmap y tecnologías...';
+
   try {
     const res = await fetch('/api/recon', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({url})
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
     });
     const data = await res.json();
     if (data.error) {
-      statusEl.textContent = '❌ Error'; output.textContent = data.error;
+      statusEl.textContent = '❌ Error';
+      output.textContent = data.error;
     } else {
       statusEl.textContent = '✅ Reconocimiento completado';
       badgeEl.textContent = `HTTP ${data.status_code}`;
-      lastOutput = buildReport(data);
-      output.textContent = lastOutput;
+      lastRawData = data;
+      lastMd = buildReport(data);
+      lastOutput = lastMd;
+      output.textContent = lastMd;
     }
   } catch (e) {
-    statusEl.textContent = '❌ Error de red'; output.textContent = String(e);
-  } finally { btn.disabled = false; downloadMdBtn.disabled = false; downloadTxtBtn.disabled = false; clearBtn.disabled = false; }
+    statusEl.textContent = '❌ Error de red';
+    output.textContent = String(e);
+  } finally {
+    btn.disabled = false;
+    if (downloadMdBtn) downloadMdBtn.disabled = false;
+    if (downloadTxtBtn) downloadTxtBtn.disabled = false;
+    if (downloadJsonBtn) downloadJsonBtn.disabled = false;
+    if (clearBtn) clearBtn.disabled = false;
+  }
 });
 
 downloadMdBtn.addEventListener('click', () => {
-  if (!lastOutput) { statusEl.textContent = '⚠️ Primero ejecuta el reconocimiento.'; return; }
-  download(makeFilename('md'), lastOutput, 'text/markdown;charset=utf-8');
+  if (!lastMd) { statusEl.textContent = '⚠️ Primero escanea una URL.'; return; }
+  download(makeFilename('md'), lastMd, 'text/markdown;charset=utf-8');
   statusEl.textContent = '💾 Informe .md descargado';
 });
 
 downloadTxtBtn.addEventListener('click', () => {
-  if (!lastOutput) { statusEl.textContent = '⚠️ Primero ejecuta el reconocimiento.'; return; }
+  if (!lastOutput) { statusEl.textContent = '⚠️ Primero escanea una URL.'; return; }
   download(makeFilename('txt'), lastOutput.replace(/^#+\s/gm, ''), 'text/plain;charset=utf-8');
   statusEl.textContent = '💾 Informe .txt descargado';
 });
 
+if (downloadJsonBtn) {
+  downloadJsonBtn.addEventListener('click', () => {
+    if (!lastRawData) { statusEl.textContent = '⚠️ Primero escanea una URL.'; return; }
+    download(makeFilename('json'), JSON.stringify(lastRawData, null, 2), 'application/json;charset=utf-8');
+    statusEl.textContent = '💾 Informe .json descargado';
+  });
+}
+
 clearBtn.addEventListener('click', () => {
-  urlEl.value = ''; output.textContent = 'Los resultados aparecerán aquí...';
-  statusEl.textContent = 'Listo para reconocer.'; badgeEl.textContent = ''; lastOutput = ''; urlEl.focus();
+  urlEl.value = '';
+  output.textContent = 'Los resultados aparecerán aquí...';
+  statusEl.textContent = 'Listo para escanear.';
+  badgeEl.textContent = '';
+  lastMd = '';
+  lastOutput = '';
+  lastRawData = null;
 });

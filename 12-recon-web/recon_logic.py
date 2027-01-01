@@ -1,6 +1,11 @@
-import requests, ssl, socket, re, subprocess
+import re
+import ssl
+import socket
+import subprocess
 from urllib.parse import urlparse
 from datetime import datetime
+
+import requests
 
 SECURITY_HEADERS = [
     "content-security-policy",
@@ -12,10 +17,14 @@ SECURITY_HEADERS = [
 ]
 
 def resolve_dns(host):
+    data = {"host": host, "ips": []}
     try:
-        return socket.gethostbyname_ex(host)
+        infos = socket.getaddrinfo(host, None)
+        ips = sorted({i[4][0] for i in infos if i[4]})
+        data["ips"] = ips
     except Exception as e:
-        return {"error": str(e)}
+        data["error"] = str(e)
+    return data
 
 def check_tls(host):
     info = {"host": host, "valid": False, "expires": None, "protocol": None, "error": None}
@@ -36,10 +45,10 @@ def check_tls(host):
 def run_nmap(host):
     try:
         out = subprocess.run(
-            ["nmap", "-Pn", "-p", "80,443,8080,8443", host],
-            capture_output=True, text=True, timeout=30
-        ).stdout
-        return out.strip()
+            ["nmap", "-F", host],
+            capture_output=True, text=True, timeout=60
+        )
+        return out.stdout[:3000]
     except FileNotFoundError:
         return "nmap no instalado (opcional)"
     except Exception as e:
@@ -60,13 +69,14 @@ def recon_url(url: str):
         "tls": None,
         "nmap": None,
         "forms": 0,
+        "forms_detail": [],
         "http_links": [],
     }
 
     result["dns"] = resolve_dns(host)
 
     try:
-        r = requests.get(url, timeout=15, allow_redirects=True, headers={"User-Agent": "VP-ReconWeb/1.0"})
+        r = requests.get(url, timeout=15, allow_redirects=True, headers={"User-Agent": "Mozilla/5.0"})
         result["status_code"] = r.status_code
         result["server"] = r.headers.get("Server")
 
@@ -91,7 +101,22 @@ def recon_url(url: str):
         result["technologies"] = sorted(set(tech))
 
         result["http_links"] = list(set(re.findall(r'http://[^\s"\'<>]+', r.text)))[:10]
-        result["forms"] = len(re.findall(r'<form\b', r.text, flags=re.IGNORECASE))
+
+        # Formularios detallados
+        form_blocks = re.findall(r'<form\b.*?</form>', r.text, flags=re.IGNORECASE | re.DOTALL)
+        forms_detail = []
+        for fb in form_blocks:
+            action = re.search(r'action\s*=\s*["\']([^"\']*)["\']', fb, flags=re.IGNORECASE)
+            method = re.search(r'method\s*=\s*["\']([^"\']*)["\']', fb, flags=re.IGNORECASE)
+            inputs = re.findall(r'<input\b[^>]*>', fb, flags=re.IGNORECASE)
+            forms_detail.append({
+                "action": action.group(1) if action else "",
+                "method": (method.group(1).upper() if method else "GET"),
+                "inputs": inputs,
+                "inputs_count": len(inputs)
+            })
+        result["forms"] = len(form_blocks)
+        result["forms_detail"] = forms_detail
 
         if parsed.scheme == "https":
             result["tls"] = check_tls(host)
