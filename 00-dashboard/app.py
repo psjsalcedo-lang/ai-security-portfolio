@@ -1,10 +1,16 @@
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request, session, redirect, url_for
 import socket
 import os
 import json
 from datetime import datetime
+from functools import wraps
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("DASHBOARD_SECRET_KEY", "cambia_esta_clave_secreta_2026")
+
+# Credenciales (cámbialas por las tuyas)
+DASHBOARD_USER = os.environ.get("DASHBOARD_USER", "vpadmin")
+DASHBOARD_PASS = os.environ.get("DASHBOARD_PASS", "TuClaveSegura2026!")
 
 PROJECTS = [
     {"name": "VP Repo Secrets", "desc": "Detección de secretos con Gitleaks + DeepSeek", "url": "http://127.0.0.1:5000", "port": 5000},
@@ -31,7 +37,33 @@ def is_up(port):
     except OSError:
         return False
 
+def login_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if not session.get("logged_in"):
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return wrapper
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        user = request.form.get("user", "").strip()
+        pwd = request.form.get("password", "").strip()
+        if user == DASHBOARD_USER and pwd == DASHBOARD_PASS:
+            session["logged_in"] = True
+            return redirect(url_for("index"))
+        error = "Usuario o contraseña incorrectos"
+    return render_template("login.html", error=error)
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
 @app.route("/")
+@login_required
 def index():
     for p in PROJECTS:
         p["status"] = "on" if is_up(p["port"]) else "off"
@@ -42,6 +74,7 @@ def index():
     return render_template("index.html", web_projects=web_projects, ia_projects=ia_projects, comercial=comercial)
 
 @app.route("/api/status")
+@login_required
 def api_status():
     all_projects = PROJECTS + [COMERCIAL]
     return jsonify({p["port"]: is_up(p["port"]) for p in all_projects})

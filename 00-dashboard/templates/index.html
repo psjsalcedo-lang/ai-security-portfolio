@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VP Digital Solutions — Suite</title>
+  <title>VP Security Lab — Suite de Ciberseguridad e IA</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <style>
@@ -126,8 +126,8 @@
   <main class="container">
     <section class="hero">
       <p class="eyebrow">● TECNOLOGÍA QUE TRANSFORMA</p>
-      <h1>Convertimos ideas<br><span class="gold">en soluciones digitales.</span></h1>
-      <p class="lead">Suite de ciberseguridad e inteligencia artificial aplicada.</p>
+      <h1>VP Security Lab<br><span class="gold">Ciberseguridad e IA aplicada.</span></h1>      
+      <p class="lead">Laboratorio integrado de auditoría web, seguridad de IA y análisis de código.</p>
       <a href="#suite" class="btn-gold">Solicita tu diagnóstico ↙</a>
       <a href="#suite" class="btn-outline">Descubre las soluciones ↓</a>
       <p class="location">● Montería, Córdoba · Colombia</p>
@@ -155,7 +155,6 @@
           </a>
           {% endfor %}
         </div>
-
         <button class="suite-btn" onclick="togglePanel('panel-ia', this)">🤖 Suite IA / Seguridad ({{ ia_projects|length }})</button>
         <div id="panel-ia" class="suite-panel">
           {% for p in ia_projects %}
