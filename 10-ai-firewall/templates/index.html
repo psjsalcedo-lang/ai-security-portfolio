@@ -12,16 +12,17 @@
   <main class="container">
     <header>
       <h1>VP AI Firewall</h1>
-      <p class="subtitle">Filtro de prompt injection y protección de PII · VP Digital Solutions</p>
+      <p class="subtitle">Filtro de prompt injection y PII · VP Digital Solutions</p>
     </header>
 
     <section class="card glass">
-      <label for="text">Prompt o mensaje a analizar</label>
-      <textarea id="text" rows="4" placeholder="Pega aquí el prompt o mensaje sospechoso..."></textarea>
+      <label for="text">Texto a analizar</label>
+      <textarea id="text" rows="4" placeholder="Escribe aquí el prompt o mensaje..."></textarea>
       <div class="btn-row">
         <button id="runBtn">▶ Analizar</button>
         <button id="downloadMdBtn" class="btn-ghost">💾 Descargar .md</button>
         <button id="downloadTxtBtn" class="btn-ghost">💾 Descargar .txt</button>
+        <button id="downloadJsonBtn" class="btn-ghost">💾 Descargar .json</button>
         <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
       </div>
     </section>
@@ -31,7 +32,7 @@
         <span id="status">Listo para analizar.</span>
         <span id="badge" class="counts"></span>
       </div>
-      <pre id="output">El resultado aparecerá aquí...</pre>
+      <pre id="output">Los resultados aparecerán aquí...</pre>
     </section>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
