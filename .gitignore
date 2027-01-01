@@ -5,3 +5,4 @@ __pycache__/
 *.log
 audit_*/
 tmp_diagnostico/
+mensajes_contacto.jsonl

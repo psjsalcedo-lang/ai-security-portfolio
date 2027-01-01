@@ -16,13 +16,13 @@
     </header>
 
     <section class="card glass">
-      <label for="code">Código decompilado / ensamblador</label>
-      <textarea id="code" rows="7" placeholder="Pega aquí el pseudocódigo o ensamblador..."></textarea>
+      <label for="code">Código decompilado o ensamblador</label>
+      <textarea id="code" rows="6" placeholder="Pega aquí el código o ensamblador a analizar..."></textarea>
       <div class="btn-row">
-        <button id="runBtn">▶ Analizar con IA</button>
+        <button id="runBtn">▶ Analizar código</button>
         <button id="downloadMdBtn" class="btn-ghost">💾 Descargar .md</button>
         <button id="downloadTxtBtn" class="btn-ghost">💾 Descargar .txt</button>
-        <button id="copyBtn" class="btn-ghost">📋 Copiar</button>
+        <button id="downloadJsonBtn" class="btn-ghost">💾 Descargar .json</button>
         <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
       </div>
     </section>
@@ -30,8 +30,9 @@
     <section class="card glass result">
       <div class="result-header">
         <span id="status">Listo para analizar.</span>
+        <span id="badge" class="counts"></span>
       </div>
-      <pre id="output">El análisis aparecerá aquí...</pre>
+      <pre id="output">Los resultados aparecerán aquí...</pre>
     </section>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
