@@ -49,11 +49,12 @@ def scan_url(url: str):
         "sensitive_paths": [],
         "http_links": [],
         "forms": 0,
+        "forms_detail": [],
         "redirects": False,
     }
 
     try:
-        r = requests.get(url, timeout=15, allow_redirects=True, headers={"User-Agent": "VP-WebScanner/1.0"})
+        r = requests.get(url, timeout=15, allow_redirects=True, headers={"User-Agent": "Mozilla/5.0"})
         result["status_code"] = r.status_code
         result["redirects"] = len(r.history) > 0
         result["server"] = r.headers.get("Server")
@@ -90,9 +91,24 @@ def scan_url(url: str):
             if issues:
                 result["cookies_insecure"].append({"name": c.name, "issues": issues})
 
-        # Enlaces http:// y formularios
+        # Enlaces http:// y formularios detallados
         result["http_links"] = list(set(re.findall(r'http://[^\s"\'<>]+', r.text)))[:10]
-        result["forms"] = len(re.findall(r'<form\b', r.text, flags=re.IGNORECASE))
+
+        # Formularios detallados
+        form_blocks = re.findall(r'<form\b.*?</form>', r.text, flags=re.IGNORECASE | re.DOTALL)
+        forms_detail = []
+        for fb in form_blocks:
+            action = re.search(r'action\s*=\s*["\']([^"\']*)["\']', fb, flags=re.IGNORECASE)
+            method = re.search(r'method\s*=\s*["\']([^"\']*)["\']', fb, flags=re.IGNORECASE)
+            inputs = re.findall(r'<input\b[^>]*>', fb, flags=re.IGNORECASE)
+            forms_detail.append({
+                "action": action.group(1) if action else "",
+                "method": (method.group(1).upper() if method else "GET"),
+                "inputs": inputs,
+                "inputs_count": len(inputs)
+            })
+        result["forms"] = len(form_blocks)
+        result["forms_detail"] = forms_detail
 
         # Rutas sensibles (comprobación no intrusiva)
         base = f"{parsed.scheme}://{parsed.netloc}"
@@ -100,7 +116,7 @@ def scan_url(url: str):
             try:
                 rr = requests.get(base + path, timeout=8, allow_redirects=False)
                 if rr.status_code == 200 and len(rr.text) > 0:
-                    result["sensitive_paths"].append({"path": path, "status": rr.status_code, "size": len(rr.text)})
+                    result["sensitive_paths"].append({"path": path, "status": rr.status_code})
             except Exception:
                 pass
 
