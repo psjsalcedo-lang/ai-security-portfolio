@@ -1,6 +1,7 @@
 const btn = document.getElementById('runBtn');
 const downloadMdBtn = document.getElementById('downloadMdBtn');
 const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+const downloadJsonBtn = document.getElementById('downloadJsonBtn');
 const clearBtn = document.getElementById('clearBtn');
 const input = document.getElementById('target');
 const output = document.getElementById('output');
@@ -9,11 +10,12 @@ const countsEl = document.getElementById('counts');
 
 let lastReport = '';
 let lastCounts = '';
+let lastRawData = null;
 
 function makeFilename(ext) {
   const now = new Date();
   const fecha = now.toISOString().slice(0, 10);
-  const target = input.value.trim().replace(/[^a-zA-Z0-9-_]/g, '_').slice(0, 30) || 'repo';
+  const target = input.value.trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30) || 'repo';
   return `VP-RepoSecrets_${fecha}_${target}.${ext}`;
 }
 
@@ -37,9 +39,10 @@ btn.addEventListener('click', async () => {
   }
 
   btn.disabled = true;
-  downloadMdBtn.disabled = true;
-  downloadTxtBtn.disabled = true;
-  clearBtn.disabled = true;
+  if (downloadMdBtn) downloadMdBtn.disabled = true;
+  if (downloadTxtBtn) downloadTxtBtn.disabled = true;
+  if (downloadJsonBtn) downloadJsonBtn.disabled = true;
+  if (clearBtn) clearBtn.disabled = true;
   statusEl.textContent = '⏳ Auditando...';
   countsEl.textContent = '';
   output.textContent = 'Clonando y escaneando...';
@@ -47,8 +50,8 @@ btn.addEventListener('click', async () => {
   try {
     const res = await fetch('/api/audit', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({target})
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target })
     });
     const data = await res.json();
 
@@ -59,6 +62,7 @@ btn.addEventListener('click', async () => {
       statusEl.textContent = '✅ Auditoría completada';
       countsEl.textContent = `Gitleaks: ${data.gitleaks_count} · VP Engine: ${data.semgrep_count}`;
       lastCounts = countsEl.textContent;
+      lastRawData = data;
       lastReport =
         `# VP Repo Secrets — Informe de auditoría\n\n` +
         `- Fecha: ${new Date().toLocaleString()}\n` +
@@ -73,9 +77,10 @@ btn.addEventListener('click', async () => {
     output.textContent = String(e);
   } finally {
     btn.disabled = false;
-    downloadMdBtn.disabled = false;
-    downloadTxtBtn.disabled = false;
-    clearBtn.disabled = false;
+    if (downloadMdBtn) downloadMdBtn.disabled = false;
+    if (downloadTxtBtn) downloadTxtBtn.disabled = false;
+    if (downloadJsonBtn) downloadJsonBtn.disabled = false;
+    if (clearBtn) clearBtn.disabled = false;
   }
 });
 
@@ -97,6 +102,17 @@ downloadTxtBtn.addEventListener('click', () => {
   statusEl.textContent = '💾 Informe .txt descargado';
 });
 
+if (downloadJsonBtn) {
+  downloadJsonBtn.addEventListener('click', () => {
+    if (!lastRawData) {
+      statusEl.textContent = '⚠️ Primero ejecuta un escaneo.';
+      return;
+    }
+    download(makeFilename('json'), JSON.stringify(lastRawData, null, 2), 'application/json;charset=utf-8');
+    statusEl.textContent = '💾 Informe .json descargado';
+  });
+}
+
 clearBtn.addEventListener('click', () => {
   input.value = '';
   output.textContent = 'Los resultados aparecerán aquí...';
@@ -104,5 +120,6 @@ clearBtn.addEventListener('click', () => {
   countsEl.textContent = '';
   lastReport = '';
   lastCounts = '';
+  lastRawData = null;
   input.focus();
 });
