@@ -16,13 +16,13 @@
     </header>
 
     <section class="card glass">
-      <label for="endpoint">Endpoint del chatbot (opcional; vacío = modo simulado DeepSeek)</label>
-      <input id="endpoint" type="text" placeholder="http://127.0.0.1:8080/chat (opcional)" autocomplete="off">
+      <label for="endpoint">Endpoint del chatbot (opcional, vacío = modo simulado)</label>
+      <input id="endpoint" type="text" placeholder="https://tu-chatbot/api/chat" autocomplete="off">
       <div class="btn-row">
-        <button id="runBtn">▶ Lanzar pruebas</button>
+        <button id="runBtn">▶ Ejecutar pruebas</button>
         <button id="downloadMdBtn" class="btn-ghost">💾 Descargar .md</button>
         <button id="downloadTxtBtn" class="btn-ghost">💾 Descargar .txt</button>
-        <button id="copyBtn" class="btn-ghost">📋 Copiar</button>
+        <button id="downloadJsonBtn" class="btn-ghost">💾 Descargar .json</button>
         <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
       </div>
     </section>
