@@ -12,16 +12,17 @@
   <main class="container">
     <header>
       <h1>VP Anti-Phishing</h1>
-      <p class="subtitle">Análisis defensivo de correos sospechosos · VirusTotal + DeepSeek · VP Digital Solutions</p>
+      <p class="subtitle">Análisis defensivo con VirusTotal + DeepSeek · VP Digital Solutions</p>
     </header>
 
     <section class="card glass">
-      <label for="email">Correo sospechoso (pega asunto, cuerpo y enlaces)</label>
+      <label for="email">Correo sospechoso (pega el texto completo)</label>
       <textarea id="email" rows="6" placeholder="Pega aquí el correo sospechoso..."></textarea>
       <div class="btn-row">
         <button id="runBtn">▶ Analizar correo</button>
         <button id="downloadMdBtn" class="btn-ghost">💾 Descargar .md</button>
         <button id="downloadTxtBtn" class="btn-ghost">💾 Descargar .txt</button>
+        <button id="downloadJsonBtn" class="btn-ghost">💾 Descargar .json</button>
         <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
       </div>
     </section>
@@ -31,7 +32,7 @@
         <span id="status">Listo para analizar.</span>
         <span id="badge" class="counts"></span>
       </div>
-      <pre id="output">El veredicto aparecerá aquí...</pre>
+      <pre id="output">Los resultados aparecerán aquí...</pre>
     </section>
   </main>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
