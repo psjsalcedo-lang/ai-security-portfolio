@@ -12,19 +12,20 @@
   <main class="container">
     <header>
       <h1>VP Vuln Scan</h1>
-      <p class="subtitle">Detección ligera de vulnerabilidades web · VP Digital Solutions</p>
+      <p class="subtitle">Detección ligera de XSS, CSRF y métodos riesgosos · VP Digital Solutions</p>
     </header>
 
     <section class="card glass">
       <label for="url">URL objetivo (autorizada)</label>
-      <input id="url" type="text" placeholder="https://ejemplo.com/?id=1" autocomplete="off">
+      <input id="url" type="text" placeholder="https://ejemplo.com" autocomplete="off">
       <div class="btn-row">
-        <button id="runBtn">▶ Escanear vulnerabilidades</button>
+        <button id="runBtn">▶ Escanear</button>
         <button id="downloadMdBtn" class="btn-ghost">💾 Descargar .md</button>
         <button id="downloadTxtBtn" class="btn-ghost">💾 Descargar .txt</button>
+        <button id="downloadJsonBtn" class="btn-ghost">💾 Descargar .json</button>
         <button id="clearBtn" class="btn-ghost">🧹 Limpiar</button>
       </div>
-      <p class="aviso">⚠️ Solo contra sitios propios o con autorización escrita. Motor ligero en Python; no sustituye un pentest formal.</p>
+      <p class="aviso">⚠️ Escanea solo sitios propios o con autorización escrita.</p>
     </section>
 
     <section class="card glass result">
