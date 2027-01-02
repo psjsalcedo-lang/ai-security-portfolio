@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, request, session, redirect, u
 import socket
 import os
 import json
+import auth_db
 from datetime import datetime
 from functools import wraps
 
@@ -9,8 +10,6 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("DASHBOARD_SECRET_KEY", "cambia_esta_clave_secreta_2026")
 
 # Credenciales (cámbialas por las tuyas)
-DASHBOARD_USER = os.environ.get("DASHBOARD_USER", "vpadmin")
-DASHBOARD_PASS = os.environ.get("DASHBOARD_PASS", "TuClaveSegura2026!")
 
 PROJECTS = [
     {"name": "VP Repo Secrets", "desc": "Detección de secretos con Gitleaks + DeepSeek", "url": "http://127.0.0.1:5000", "port": 5000},
@@ -51,8 +50,11 @@ def login():
     if request.method == "POST":
         user = request.form.get("user", "").strip()
         pwd = request.form.get("password", "").strip()
-        if user == DASHBOARD_USER and pwd == DASHBOARD_PASS:
+        db_user = auth_db.verify_user(user, pwd)
+        if db_user:
             session["logged_in"] = True
+            session["username"] = db_user["username"]
+            session["role"] = db_user["role"]
             return redirect(url_for("index"))
         error = "Usuario o contraseña incorrectos"
     return render_template("login.html", error=error)

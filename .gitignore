@@ -6,3 +6,4 @@ __pycache__/
 audit_*/
 tmp_diagnostico/
 mensajes_contacto.jsonl
+users.db
