@@ -33,11 +33,9 @@
       {% endif %}
       <form method="POST" action="{{ url_for('forgot') }}">
         <label for="username">Usuario</label>
-        <input id="username" name="username" type="text" required>
+        <input id="username" name="username" type="text" value="{{ request.form.username or '' }}" required>
         <button type="submit">Generar token</button>
       </form>
       <a class="login-link" href="{{ url_for('login') }}">Volver al inicio de sesión</a>
     </div>
   </div>
-</body>
-</html>
