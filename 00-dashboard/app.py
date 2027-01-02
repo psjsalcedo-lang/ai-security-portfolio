@@ -87,10 +87,12 @@ def login():
                     session["logged_in"] = True
                     session["username"] = db_user["username"]
                     session["role"] = db_user["role"]
+                    auth_db.log_event("login_ok", db_user["username"], ip)
                     return redirect(url_for("index"))
             else:
                 record_failed_attempt(ip)
                 blocked = is_rate_limited(ip)
+                auth_db.log_event("login_fail", user or "(vacío)", ip)
                 error = "Usuario o contraseña incorrectos"
     return render_template("login.html", error=error, blocked=blocked)
 
@@ -107,6 +109,7 @@ def register():
         else:
             success, err = auth_db.create_user(user, pwd, email, "user")
             if success:
+                auth_db.log_event("register", user, request.remote_addr or "unknown")
                 ok = True
             else:
                 error = err
@@ -114,6 +117,8 @@ def register():
 
 @app.route("/logout")
 def logout():
+    if session.get("username"):
+        auth_db.log_event("logout", session.get("username"), request.remote_addr or "unknown")
     session.clear()
     return redirect(url_for("login"))
 
@@ -146,10 +151,12 @@ def profile():
                 error = "La nueva contraseña no puede estar vacía"
             else:
                 auth_db.update_password(username, newpwd)
+                auth_db.log_event("profile_password", username, request.remote_addr or "unknown")
                 ok = True
         elif action == "email":
             new_email = request.form.get("email", "").strip()
             auth_db.update_email(username, new_email)
+            auth_db.log_event("profile_email", username, request.remote_addr or "unknown")
             ok = True
             user = auth_db.get_user(username)
     return render_template("profile.html", user=user, error=error, ok=ok)
@@ -182,7 +189,8 @@ def api_contact():
 @admin_required
 def admin_panel():
     users = auth_db.list_users()
-    return render_template("admin.html", users=users)
+    logs = auth_db.list_logs(100)
+    return render_template("admin.html", users=users, logs=logs)
 
 @app.route("/admin/create", methods=["POST"])
 @admin_required
@@ -193,12 +201,14 @@ def admin_create():
     role = request.form.get("role", "user").strip()
     if username and password:
         auth_db.create_user(username, password, email, role)
+        auth_db.log_event("admin_create", username, request.remote_addr or "unknown")
     return redirect(url_for("admin_panel"))
 
 @app.route("/admin/approve/<username>", methods=["POST"])
 @admin_required
 def admin_approve(username):
     auth_db.approve_user(username)
+    auth_db.log_event("admin_approve", username, request.remote_addr or "unknown")
     return redirect(url_for("admin_panel"))
 
 @app.route("/admin/delete/<username>", methods=["POST"])
@@ -206,13 +216,15 @@ def admin_approve(username):
 def admin_delete(username):
     if username != session.get("username"):
         auth_db.delete_user(username)
+        auth_db.log_event("admin_delete", username, request.remote_addr or "unknown")
     return redirect(url_for("admin_panel"))
 
 @app.route("/admin/reset/<username>")
 @admin_required
 def admin_reset(username):
     token = auth_db.generate_reset_token(username)
-    return render_template("admin.html", users=auth_db.list_users(), reset_token=token, reset_user=username)
+    auth_db.log_event("admin_reset", username, request.remote_addr or "unknown")
+    return render_template("admin.html", users=auth_db.list_users(), logs=auth_db.list_logs(100), reset_token=token, reset_user=username)
 
 @app.route("/forgot", methods=["GET", "POST"])
 def forgot():
@@ -223,6 +235,8 @@ def forgot():
         token = auth_db.generate_reset_token(username)
         if not token:
             error = "Usuario no encontrado"
+        else:
+            auth_db.log_event("forgot_token", username, request.remote_addr or "unknown")
     return render_template("forgot.html", token=token, error=error)
 
 @app.route("/reset/<token>", methods=["GET", "POST"])
@@ -236,6 +250,7 @@ def reset(token):
         else:
             success, err = auth_db.reset_password_with_token(token, new_password)
             if success:
+                auth_db.log_event("reset_password", None, request.remote_addr or "unknown")
                 ok = True
             else:
                 error = err

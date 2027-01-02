@@ -26,6 +26,15 @@ def init_db():
             created_at TEXT
         )
     """)
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fecha TEXT NOT NULL,
+            username TEXT,
+            ip TEXT,
+            action TEXT NOT NULL
+        )
+    """)
     try:
         c.execute("ALTER TABLE users ADD COLUMN approved INTEGER DEFAULT 0")
     except sqlite3.OperationalError:
@@ -33,6 +42,24 @@ def init_db():
     c.execute("UPDATE users SET approved = 1 WHERE role = 'admin'")
     conn.commit()
     conn.close()
+
+def log_event(action, username=None, ip=None):
+    conn = get_conn()
+    conn.execute(
+        "INSERT INTO audit_log (fecha, username, ip, action) VALUES (?, ?, ?, ?)",
+        (datetime.now().isoformat(), username, ip, action)
+    )
+    conn.commit()
+    conn.close()
+
+def list_logs(limit=100):
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT fecha, username, ip, action FROM audit_log ORDER BY id DESC LIMIT ?",
+        (limit,)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
 
 def create_user(username, password, email="", role="user"):
     conn = get_conn()

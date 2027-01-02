@@ -88,6 +88,30 @@
       </select>
       <button type="submit">Crear</button>
     </form>
+
+    <h2>Logs de auditoría</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>IP</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in logs %}
+          <tr>
+            <td>{{ l.fecha }}</td>
+            <td>{{ l.username or '-' }}</td>
+            <td>{{ l.ip or '-' }}</td>
+            <td>{{ l.action }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </body>
 </html>
