@@ -2,12 +2,14 @@ from flask import Flask, render_template, jsonify, request, session, redirect, u
 import socket
 import os
 import json
+import secrets
+import time
 import auth_db
 from datetime import datetime
 from functools import wraps
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("DASHBOARD_SECRET_KEY", "cambia_esta_clave_secreta_2026")
+app.secret_key = os.environ.get("DASHBOARD_SECRET_KEY", secrets.token_hex(32))
 
 PROJECTS = [
     {"name": "VP Repo Secrets", "desc": "Detección de secretos con Gitleaks + DeepSeek", "url": "http://127.0.0.1:5000", "port": 5000},
@@ -26,6 +28,22 @@ PROJECTS = [
 COMERCIAL = {"name": "Página Comercial VP", "desc": "Suite de servicios y contacto para clientes", "url": "http://127.0.0.1:5007", "port": 5007}
 
 WEB_PORTS = {5008, 5009, 5010, 5012}
+
+FAILED_ATTEMPTS = {}
+MAX_ATTEMPTS = 5
+WINDOW_SECONDS = 300
+
+def is_rate_limited(ip):
+    now = time.time()
+    attempts = [t for t in FAILED_ATTEMPTS.get(ip, []) if now - t < WINDOW_SECONDS]
+    FAILED_ATTEMPTS[ip] = attempts
+    return len(attempts) >= MAX_ATTEMPTS
+
+def record_failed_attempt(ip):
+    now = time.time()
+    attempts = [t for t in FAILED_ATTEMPTS.get(ip, []) if now - t < WINDOW_SECONDS]
+    attempts.append(now)
+    FAILED_ATTEMPTS[ip] = attempts
 
 def is_up(port):
     try:
@@ -53,21 +71,28 @@ def admin_required(f):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     error = None
+    ip = request.remote_addr or "unknown"
+    blocked = is_rate_limited(ip)
     if request.method == "POST":
-        user = request.form.get("user", "").strip()
-        pwd = request.form.get("password", "").strip()
-        db_user = auth_db.verify_user(user, pwd)
-        if db_user:
-            if not db_user.get("approved"):
-                error = "Tu cuenta está pendiente de aprobación por el administrador"
-            else:
-                session["logged_in"] = True
-                session["username"] = db_user["username"]
-                session["role"] = db_user["role"]
-                return redirect(url_for("index"))
+        if blocked:
+            error = "Demasiados intentos fallidos. Intenta de nuevo en 5 minutos."
         else:
-            error = "Usuario o contraseña incorrectos"
-    return render_template("login.html", error=error)
+            user = request.form.get("user", "").strip()
+            pwd = request.form.get("password", "").strip()
+            db_user = auth_db.verify_user(user, pwd)
+            if db_user:
+                if not db_user.get("approved"):
+                    error = "Tu cuenta está pendiente de aprobación por el administrador"
+                else:
+                    session["logged_in"] = True
+                    session["username"] = db_user["username"]
+                    session["role"] = db_user["role"]
+                    return redirect(url_for("index"))
+            else:
+                record_failed_attempt(ip)
+                blocked = is_rate_limited(ip)
+                error = "Usuario o contraseña incorrectos"
+    return render_template("login.html", error=error, blocked=blocked)
 
 @app.route("/register", methods=["GET", "POST"])
 def register():

@@ -49,6 +49,10 @@
       color: #fff;
       box-sizing: border-box;
     }
+    .login-box input:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
     .login-box button {
       width: 100%;
       padding: 0.8rem;
@@ -59,6 +63,10 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 1rem;
+    }
+    .login-box button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
     .login-error {
       color: #ff6b6b;
@@ -86,10 +94,10 @@
       {% endif %}
       <form method="POST" action="{{ url_for('login') }}">
         <label for="user">Usuario</label>
-        <input id="user" name="user" type="text" autocomplete="username" required>
+        <input id="user" name="user" type="text" autocomplete="username" required {% if blocked %}disabled{% endif %}>
         <label for="password">Contraseña</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button type="submit">Ingresar</button>
+        <input id="password" name="password" type="password" autocomplete="current-password" required {% if blocked %}disabled{% endif %}>
+        <button type="submit" {% if blocked %}disabled{% endif %}>Ingresar</button>
       </form>
       <a class="login-link" href="{{ url_for('register') }}">¿No tienes cuenta? Regístrate</a>
       <a class="login-link" href="{{ url_for('forgot') }}">¿Olvidaste tu contraseña?</a>
