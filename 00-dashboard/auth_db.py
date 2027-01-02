@@ -26,12 +26,10 @@ def init_db():
             created_at TEXT
         )
     """)
-    # Migración por si la tabla ya existía sin la columna approved
     try:
         c.execute("ALTER TABLE users ADD COLUMN approved INTEGER DEFAULT 0")
     except sqlite3.OperationalError:
         pass
-    # Aprobar automáticamente a los administradores existentes
     c.execute("UPDATE users SET approved = 1 WHERE role = 'admin'")
     conn.commit()
     conn.close()
@@ -115,6 +113,30 @@ def approve_user(username):
     conn.execute("UPDATE users SET approved = 1 WHERE username = ?", (username,))
     conn.commit()
     conn.close()
+
+def update_password(username, new_password):
+    conn = get_conn()
+    conn.execute(
+        "UPDATE users SET password_hash = ? WHERE username = ?",
+        (generate_password_hash(new_password), username)
+    )
+    conn.commit()
+    conn.close()
+
+def update_email(username, new_email):
+    conn = get_conn()
+    conn.execute(
+        "UPDATE users SET email = ? WHERE username = ?",
+        (new_email, username)
+    )
+    conn.commit()
+    conn.close()
+
+def get_user(username):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
 
 # Inicializar DB al importar
 init_db()

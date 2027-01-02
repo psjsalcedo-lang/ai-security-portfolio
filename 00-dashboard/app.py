@@ -128,6 +128,32 @@ def index():
     ia_projects = [p for p in PROJECTS if p["port"] not in WEB_PORTS]
     return render_template("index.html", web_projects=web_projects, ia_projects=ia_projects, comercial=comercial)
 
+@app.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    username = session.get("username")
+    user = auth_db.get_user(username)
+    error = None
+    ok = False
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "password":
+            current = request.form.get("current", "").strip()
+            newpwd = request.form.get("newpwd", "").strip()
+            if not auth_db.verify_user(username, current):
+                error = "La contraseña actual es incorrecta"
+            elif not newpwd:
+                error = "La nueva contraseña no puede estar vacía"
+            else:
+                auth_db.update_password(username, newpwd)
+                ok = True
+        elif action == "email":
+            new_email = request.form.get("email", "").strip()
+            auth_db.update_email(username, new_email)
+            ok = True
+            user = auth_db.get_user(username)
+    return render_template("profile.html", user=user, error=error, ok=ok)
+
 @app.route("/api/status")
 @login_required
 def api_status():
