@@ -121,11 +121,16 @@
   <header class="topbar">
     <img class="brand-logo" src="{{ url_for('static', filename='vp-logo.png') }}" alt="VP Digital Solutions">
     
- <div style="display:flex; gap:8px; align-items:center;">
+
+<div style="display:flex; gap:8px; align-items:center;">
   <button class="btn-top" onclick="openModal()">Hablemos</button>
+  {% if session.role == 'admin' %}
+  <a href="{{ url_for('admin_panel') }}" class="btn-top" style="text-decoration:none; display:inline-flex; align-items:center; background: rgba(255,255,255,0.08); color: #ffd700; border: 1px solid rgba(255,215,0,0.35); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem;">Admin</a>
+  {% endif %}
   <a href="{{ url_for('logout') }}" class="btn-top" style="text-decoration:none; display:inline-flex; align-items:center; background: rgba(255,255,255,0.08); color: #ffd700; border: 1px solid rgba(255,215,0,0.35); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem;">Salir</a>
-</div>  
-  </header>
+</div> 
+
+ </header>
 
   <main class="container">
     <section class="hero">

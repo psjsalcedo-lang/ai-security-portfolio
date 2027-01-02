@@ -10,10 +10,12 @@
     .admin-wrap { max-width: 900px; margin: 0 auto; }
     h1 { color: #ffd700; margin-bottom: 0.5rem; }
     h2 { color: #ffd700; margin-top: 2rem; font-size: 1.1rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
-    th, td { padding: 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; }
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+    th, td { padding: 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; vertical-align: middle; }
     th { color: #ffd700; }
-    .btn-sm { padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid rgba(255,215,0,0.4); background: rgba(255,255,255,0.08); color: #ffd700; cursor: pointer; font-size: 0.8rem; }
+    .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .btn-sm { padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid rgba(255,215,0,0.4); background: rgba(255,255,255,0.08); color: #ffd700; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-block; }
     .btn-sm.danger { border-color: #ff6b6b; color: #ff6b6b; }
     .form-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
     .form-row input, .form-row select { padding: 0.6rem; border-radius: 8px; border: 1px solid #333; background: #1a1a1a; color: #fff; }
@@ -36,40 +38,44 @@
     {% endif %}
 
     <h2>Usuarios registrados</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Usuario</th>
-          <th>Correo</th>
-          <th>Rol</th>
-          <th>Aprobado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for u in users %}
-        <tr>
-          <td>{{ u.username }}</td>
-          <td>{{ u.email or '-' }}</td>
-          <td>{{ u.role }}</td>
-          <td>{{ '✅' if u.approved else '⏳' }}</td>
-          <td>
-            {% if not u.approved %}
-            <form method="POST" action="{{ url_for('admin_approve', username=u.username) }}" style="display:inline;">
-              <button class="btn-sm" type="submit">Aprobar</button>
-            </form>
-            {% endif %}
-            <a class="btn-sm" href="{{ url_for('admin_reset', username=u.username) }}">Reset</a>
-            {% if u.username != session.username %}
-            <form method="POST" action="{{ url_for('admin_delete', username=u.username) }}" style="display:inline;">
-              <button class="btn-sm danger" type="submit">Borrar</button>
-            </form>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Aprobado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email or '-' }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ '✅' if u.approved else '⏳' }}</td>
+            <td>
+              <div class="actions">
+                {% if not u.approved %}
+                <form method="POST" action="{{ url_for('admin_approve', username=u.username) }}" style="display:inline;">
+                  <button class="btn-sm" type="submit">Aprobar</button>
+                </form>
+                {% endif %}
+                <a class="btn-sm" href="{{ url_for('admin_reset', username=u.username) }}">Reset</a>
+                {% if u.username != session.username %}
+                <form method="POST" action="{{ url_for('admin_delete', username=u.username) }}" style="display:inline;">
+                  <button class="btn-sm danger" type="submit">Borrar</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     <h2>Crear usuario manualmente</h2>
     <form class="form-row" method="POST" action="{{ url_for('admin_create') }}">
