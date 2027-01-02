@@ -20,20 +20,29 @@ def init_db():
             email TEXT,
             password_hash TEXT NOT NULL,
             role TEXT DEFAULT 'user',
+            approved INTEGER DEFAULT 0,
             reset_token TEXT,
             reset_expires TEXT,
             created_at TEXT
         )
     """)
+    # Migración por si la tabla ya existía sin la columna approved
+    try:
+        c.execute("ALTER TABLE users ADD COLUMN approved INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+    # Aprobar automáticamente a los administradores existentes
+    c.execute("UPDATE users SET approved = 1 WHERE role = 'admin'")
     conn.commit()
     conn.close()
 
 def create_user(username, password, email="", role="user"):
     conn = get_conn()
     try:
+        approved = 1 if role == "admin" else 0
         conn.execute(
-            "INSERT INTO users (username, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)",
-            (username, email, generate_password_hash(password), role, datetime.now().isoformat())
+            "INSERT INTO users (username, email, password_hash, role, approved, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (username, email, generate_password_hash(password), role, approved, datetime.now().isoformat())
         )
         conn.commit()
         return True, None
@@ -54,7 +63,7 @@ def verify_user(username, password):
 
 def list_users():
     conn = get_conn()
-    rows = conn.execute("SELECT id, username, email, role, created_at FROM users").fetchall()
+    rows = conn.execute("SELECT id, username, email, role, approved, created_at FROM users").fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
@@ -94,6 +103,18 @@ def reset_password_with_token(token, new_password):
     conn.commit()
     conn.close()
     return True, None
+
+def is_approved(username):
+    conn = get_conn()
+    row = conn.execute("SELECT approved FROM users WHERE username = ?", (username,)).fetchone()
+    conn.close()
+    return bool(row and row["approved"])
+
+def approve_user(username):
+    conn = get_conn()
+    conn.execute("UPDATE users SET approved = 1 WHERE username = ?", (username,))
+    conn.commit()
+    conn.close()
 
 # Inicializar DB al importar
 init_db()

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — VP Security Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { padding: 20px; color: #f5f5f5; }
+    .admin-wrap { max-width: 900px; margin: 0 auto; }
+    h1 { color: #ffd700; margin-bottom: 0.5rem; }
+    h2 { color: #ffd700; margin-top: 2rem; font-size: 1.1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { padding: 0.6rem; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; }
+    th { color: #ffd700; }
+    .btn-sm { padding: 0.35rem 0.7rem; border-radius: 6px; border: 1px solid rgba(255,215,0,0.4); background: rgba(255,255,255,0.08); color: #ffd700; cursor: pointer; font-size: 0.8rem; }
+    .btn-sm.danger { border-color: #ff6b6b; color: #ff6b6b; }
+    .form-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+    .form-row input, .form-row select { padding: 0.6rem; border-radius: 8px; border: 1px solid #333; background: #1a1a1a; color: #fff; }
+    .form-row button { padding: 0.6rem 1rem; border: none; border-radius: 8px; background: linear-gradient(135deg, #f9e79f, #d4af37); color: #111; font-weight: 700; cursor: pointer; }
+    .token-box { margin-top: 1rem; padding: 1rem; border: 1px solid #ffd700; border-radius: 8px; background: rgba(255,215,0,0.1); word-break: break-all; }
+    a.logout { display: inline-block; margin-bottom: 1rem; color: #ffd700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <a class="logout" href="{{ url_for('index') }}">← Volver al dashboard</a>
+    <h1>Panel de Administrador</h1>
+
+    {% if reset_token %}
+    <div class="token-box">
+      <strong>Token de recuperación para {{ reset_user }}:</strong><br>
+      {{ reset_token }}<br>
+      <small>Comparte este token con el usuario para que restablezca su contraseña en /reset/{{ reset_token }}</small>
+    </div>
+    {% endif %}
+
+    <h2>Usuarios registrados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th>Aprobado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email or '-' }}</td>
+          <td>{{ u.role }}</td>
+          <td>{{ '✅' if u.approved else '⏳' }}</td>
+          <td>
+            {% if not u.approved %}
+            <form method="POST" action="{{ url_for('admin_approve', username=u.username) }}" style="display:inline;">
+              <button class="btn-sm" type="submit">Aprobar</button>
+            </form>
+            {% endif %}
+            <a class="btn-sm" href="{{ url_for('admin_reset', username=u.username) }}">Reset</a>
+            {% if u.username != session.username %}
+            <form method="POST" action="{{ url_for('admin_delete', username=u.username) }}" style="display:inline;">
+              <button class="btn-sm danger" type="submit">Borrar</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Crear usuario manualmente</h2>
+    <form class="form-row" method="POST" action="{{ url_for('admin_create') }}">
+      <input name="username" placeholder="Usuario" required>
+      <input name="email" type="email" placeholder="Correo">
+      <input name="password" type="password" placeholder="Contraseña" required>
+      <select name="role">
+        <option value="user">user</option>
+        <option value="admin">admin</option>
+      </select>
+      <button type="submit">Crear</button>
+    </form>
+  </div>
+</body>
+</html>

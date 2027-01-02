@@ -65,14 +65,22 @@
       font-size: 0.85rem;
       margin-bottom: 0.8rem;
     }
+    .login-link {
+      display: block;
+      text-align: center;
+      margin-top: 0.8rem;
+      color: #ffd700;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
   <div class="glass-bg"></div>
   <div class="login-wrap">
     <div class="login-box">
-    <h1>VP Security Lab</h1>
-    <p class="sub">Acceso restringido · Suite de Ciberseguridad e IA</p>
+      <h1>VP Security Lab</h1>
+      <p class="sub">Acceso restringido · Suite de Ciberseguridad e IA</p>
       {% if error %}
       <div class="login-error">{{ error }}</div>
       {% endif %}
@@ -83,6 +91,8 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button type="submit">Ingresar</button>
       </form>
+      <a class="login-link" href="{{ url_for('register') }}">¿No tienes cuenta? Regístrate</a>
+      <a class="login-link" href="{{ url_for('forgot') }}">¿Olvidaste tu contraseña?</a>
     </div>
   </div>
 </body>

@@ -9,8 +9,6 @@ from functools import wraps
 app = Flask(__name__)
 app.secret_key = os.environ.get("DASHBOARD_SECRET_KEY", "cambia_esta_clave_secreta_2026")
 
-# Credenciales (cámbialas por las tuyas)
-
 PROJECTS = [
     {"name": "VP Repo Secrets", "desc": "Detección de secretos con Gitleaks + DeepSeek", "url": "http://127.0.0.1:5000", "port": 5000},
     {"name": "VP Sigma Generator", "desc": "Reglas Sigma MITRE ATT&CK con IA", "url": "http://127.0.0.1:5001", "port": 5001},
@@ -44,6 +42,14 @@ def login_required(f):
         return f(*args, **kwargs)
     return wrapper
 
+def admin_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if not session.get("logged_in") or session.get("role") != "admin":
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return wrapper
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     error = None
@@ -52,12 +58,34 @@ def login():
         pwd = request.form.get("password", "").strip()
         db_user = auth_db.verify_user(user, pwd)
         if db_user:
-            session["logged_in"] = True
-            session["username"] = db_user["username"]
-            session["role"] = db_user["role"]
-            return redirect(url_for("index"))
-        error = "Usuario o contraseña incorrectos"
+            if not db_user.get("approved"):
+                error = "Tu cuenta está pendiente de aprobación por el administrador"
+            else:
+                session["logged_in"] = True
+                session["username"] = db_user["username"]
+                session["role"] = db_user["role"]
+                return redirect(url_for("index"))
+        else:
+            error = "Usuario o contraseña incorrectos"
     return render_template("login.html", error=error)
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    error = None
+    ok = False
+    if request.method == "POST":
+        user = request.form.get("user", "").strip()
+        pwd = request.form.get("password", "").strip()
+        email = request.form.get("email", "").strip()
+        if not user or not pwd:
+            error = "Usuario y contraseña son obligatorios"
+        else:
+            success, err = auth_db.create_user(user, pwd, email, "user")
+            if success:
+                ok = True
+            else:
+                error = err
+    return render_template("register.html", error=error, ok=ok)
 
 @app.route("/logout")
 def logout():
@@ -98,6 +126,69 @@ def api_contact():
             "mensaje": message
         }, ensure_ascii=False) + "\n")
     return jsonify({"ok": True})
+
+@app.route("/admin")
+@admin_required
+def admin_panel():
+    users = auth_db.list_users()
+    return render_template("admin.html", users=users)
+
+@app.route("/admin/create", methods=["POST"])
+@admin_required
+def admin_create():
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "").strip()
+    email = request.form.get("email", "").strip()
+    role = request.form.get("role", "user").strip()
+    if username and password:
+        auth_db.create_user(username, password, email, role)
+    return redirect(url_for("admin_panel"))
+
+@app.route("/admin/approve/<username>", methods=["POST"])
+@admin_required
+def admin_approve(username):
+    auth_db.approve_user(username)
+    return redirect(url_for("admin_panel"))
+
+@app.route("/admin/delete/<username>", methods=["POST"])
+@admin_required
+def admin_delete(username):
+    if username != session.get("username"):
+        auth_db.delete_user(username)
+    return redirect(url_for("admin_panel"))
+
+@app.route("/admin/reset/<username>")
+@admin_required
+def admin_reset(username):
+    token = auth_db.generate_reset_token(username)
+    return render_template("admin.html", users=auth_db.list_users(), reset_token=token, reset_user=username)
+
+@app.route("/forgot", methods=["GET", "POST"])
+def forgot():
+    token = None
+    error = None
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        token = auth_db.generate_reset_token(username)
+        if not token:
+            error = "Usuario no encontrado"
+    return render_template("forgot.html", token=token, error=error)
+
+@app.route("/reset/<token>", methods=["GET", "POST"])
+def reset(token):
+    error = None
+    ok = False
+    if request.method == "POST":
+        new_password = request.form.get("password", "").strip()
+        if not new_password:
+            error = "La contraseña no puede estar vacía"
+        else:
+            success, err = auth_db.reset_password_with_token(token, new_password)
+            if success:
+                ok = True
+            else:
+                error = err
+    return render_template("reset.html", token=token, error=error, ok=ok)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5006, debug=False)
